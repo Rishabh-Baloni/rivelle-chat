@@ -15,6 +15,10 @@ export const getAvatarUrl = profilePic => {
   return profilePic || DEFAULT_AVATAR;
 };
 
+// Stream needs the full address, not just "/avatars/7.svg"
+export const getFullAvatarUrl = profilePic =>
+  new URL(getAvatarUrl(profilePic), window.location.origin).href;
+
 export const showDefaultAvatar = e => {
   e.currentTarget.onerror = null;
   e.currentTarget.src = DEFAULT_AVATAR;

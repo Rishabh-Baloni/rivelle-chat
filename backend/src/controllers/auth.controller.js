@@ -1,4 +1,4 @@
-import {upsertStreamUser} from "../lib/stream.js";
+import {upsertStreamUsers} from "../lib/stream.js";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 
@@ -40,11 +40,7 @@ export async function signup(req, res) {
     });
 
     try {
-      await upsertStreamUser({
-        id: newUser._id.toString(),
-        name: newUser.fullName,
-        image: newUser.profilePic || "",
-      });
+      await upsertStreamUsers([newUser]);
       console.log(`Stream user created for ${newUser.fullName}`);
     } catch (error) {
       console.log("Error creating Stream user:", error);
@@ -145,11 +141,7 @@ export async function onboard(req, res) {
     if (!updatedUser) return res.status(404).json({message: "User not found"});
 
     try {
-      await upsertStreamUser({
-        id: updatedUser._id.toString(),
-        name: updatedUser.fullName,
-        image: updatedUser.profilePic || "",
-      });
+      await upsertStreamUsers([updatedUser]);
       console.log(
         `Stream user updated after onboarding for ${updatedUser.fullName}`
       );

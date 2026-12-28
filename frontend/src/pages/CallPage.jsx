@@ -3,7 +3,7 @@ import {useNavigate, useParams} from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
 import {useQuery} from "@tanstack/react-query";
 import {getStreamToken} from "../lib/api";
-import {getAvatarUrl} from "../lib/avatar";
+import {getFullAvatarUrl} from "../lib/avatar";
 
 import {
   StreamVideo,
@@ -20,8 +20,6 @@ import "@stream-io/video-react-sdk/dist/css/styles.css";
 import toast from "react-hot-toast";
 import PageLoader from "../components/PageLoader";
 
-const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
-
 const CallPage = () => {
   const {id: callId} = useParams();
   const [client, setClient] = useState(null);
@@ -32,13 +30,13 @@ const CallPage = () => {
 
   const {data: tokenData} = useQuery({
     queryKey: ["streamToken"],
-    queryFn: getStreamToken,
+    queryFn: () => getStreamToken(),
     enabled: !!authUser,
   });
 
   useEffect(() => {
     const initCall = async () => {
-      if (!tokenData.token || !authUser || !callId) return;
+      if (!tokenData?.token || !authUser || !callId) return;
 
       try {
         console.log("Initializing Stream video client...");
@@ -46,11 +44,11 @@ const CallPage = () => {
         const user = {
           id: authUser._id,
           name: authUser.fullName,
-          image: getAvatarUrl(authUser.profilePic),
+          image: getFullAvatarUrl(authUser.profilePic),
         };
 
         const videoClient = new StreamVideoClient({
-          apiKey: STREAM_API_KEY,
+          apiKey: tokenData.apiKey,
           user,
           token: tokenData.token,
         });

@@ -1,9 +1,9 @@
 import {useEffect, useState} from "react";
-import {useParams} from "react-router";
+import {Link, useParams} from "react-router";
 import useAuthUser from "../hooks/useAuthUser";
 import {useQuery} from "@tanstack/react-query";
 import {getStreamToken} from "../lib/api";
-import {getAvatarUrl} from "../lib/avatar";
+import {getFullAvatarUrl} from "../lib/avatar";
 
 import {
   Channel,
@@ -20,20 +20,19 @@ import toast from "react-hot-toast";
 import ChatLoader from "../components/ChatLoader";
 import CallButton from "../components/CallButton";
 
-const STREAM_API_KEY = import.meta.env.VITE_STREAM_API_KEY;
-
 const ChatPage = () => {
   const {id: targetUserId} = useParams();
 
   const [chatClient, setChatClient] = useState(null);
   const [channel, setChannel] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
 
   const {authUser} = useAuthUser();
 
-  const {data: tokenData} = useQuery({
-    queryKey: ["streamToken"],
-    queryFn: getStreamToken,
+  const {data: tokenData, isError: tokenFailed} = useQuery({
+    queryKey: ["streamToken", targetUserId],
+    queryFn: () => getStreamToken(targetUserId),
+    retry: 1,
     enabled: !!authUser, // this will run only when authUser is available
   });
 
@@ -43,14 +42,19 @@ const ChatPage = () => {
 
       try {
         console.log("Initializing stream chat client...");
+        setFailed(false);
 
-        const client = StreamChat.getInstance(STREAM_API_KEY);
+        const client = StreamChat.getInstance(tokenData.apiKey);
+
+        // Someone else was using this browser before
+        if (client.userID && client.userID !== authUser._id)
+          await client.disconnectUser();
 
         await client.connectUser(
           {
             id: authUser._id,
             name: authUser.fullName,
-            image: getAvatarUrl(authUser.profilePic),
+            image: getFullAvatarUrl(authUser.profilePic),
           },
           tokenData.token
         );
@@ -73,8 +77,7 @@ const ChatPage = () => {
       } catch (error) {
         console.error("Error initializing chat:", error);
         toast.error("Could not connect to chat. Please try again.");
-      } finally {
-        setLoading(false);
+        setFailed(true);
       }
     };
 
@@ -93,7 +96,25 @@ const ChatPage = () => {
     }
   };
 
-  if (loading || !chatClient || !channel) return <ChatLoader />;
+  if (failed || tokenFailed)
+    return (
+      <div className="h-[calc(100vh-4rem)] flex flex-col items-center justify-center gap-4 p-4 text-center">
+        <h2 className="text-xl font-semibold">Chat isn&apos;t available right now</h2>
+        <p className="opacity-70">Please try again in a little while.</p>
+        <div className="flex gap-3">
+          <button
+            className="btn btn-primary"
+            onClick={() => window.location.reload()}>
+            Try again
+          </button>
+          <Link to="/" className="btn btn-outline">
+            Back to home
+          </Link>
+        </div>
+      </div>
+    );
+
+  if (!chatClient || !channel) return <ChatLoader />;
 
   return (
     <div className="h-[93vh]">
