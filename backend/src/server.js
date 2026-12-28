@@ -8,7 +8,7 @@ import authRoutes from "./routes/auth.route.js";
 import userRoutes from "./routes/user.route.js";
 import chatRoutes from "./routes/chat.route.js";
 
-import { connectDB } from "./lib/db.js";
+import { checkDB, connectDB, requireDB } from "./lib/db.js";
 
 const app = express();
 const PORT = process.env.PORT;
@@ -25,6 +25,12 @@ app.use(
 app.use(express.json());
 app.use(cookieParser());
 
+app.get("/health", async (req, res) => {
+  const connected = await checkDB();
+  res.json({ status: "healthy", database: connected ? "connected" : "unavailable" });
+});
+
+app.use("/api", requireDB);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/chat", chatRoutes);
