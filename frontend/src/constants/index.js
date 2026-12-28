@@ -1,5 +1,25 @@
 export const THEMES = [
   {
+    name: "rivelle-emerald",
+    label: "Emerald & Gold",
+    colors: ["#0e1613", "#1fcf8f", "#e3b34f", "#e3efe9"],
+  },
+  {
+    name: "rivelle-midnight",
+    label: "Midnight Indigo",
+    colors: ["#13152a", "#8b93ff", "#ff9e7d", "#e6e8fb"],
+  },
+  {
+    name: "rivelle-ocean",
+    label: "Ocean & Coral",
+    colors: ["#0c1a24", "#38b8e8", "#ff8468", "#e2eef4"],
+  },
+  {
+    name: "rivelle-daylight",
+    label: "Daylight Mint",
+    colors: ["#eef6f2", "#0a7a59", "#f2b63c", "#12302a"],
+  },
+  {
     name: "light",
     label: "Light",
     colors: ["#ffffff", "#5a67d8", "#8b5cf6", "#1a202c"],

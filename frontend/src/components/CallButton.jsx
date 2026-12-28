@@ -2,11 +2,12 @@ import {VideoIcon} from "lucide-react";
 
 function CallButton({handleVideoCall}) {
   return (
-    <div className="p-3 border-b flex items-center justify-end max-w-7xl mx-auto w-full absolute top-0">
+    <div className="absolute top-0 right-0 z-10 h-16 px-4 flex items-center">
       <button
         onClick={handleVideoCall}
-        className="btn btn-success btn-sm text-white">
-        <VideoIcon className="size-6" />
+        className="btn btn-primary btn-sm"
+        aria-label="Start a video call">
+        <VideoIcon className="size-5" />
       </button>
     </div>
   );
