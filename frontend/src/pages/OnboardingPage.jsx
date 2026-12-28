@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import {completeOnboarding} from "../lib/api";
 import {LoaderIcon, MapPinIcon, ShipWheelIcon, ShuffleIcon} from "lucide-react";
 import {LANGUAGES} from "../constants";
+import {getRandomAvatar} from "../lib/avatar";
+import Avatar from "../components/Avatar";
 
 const OnboardingPage = () => {
   const {authUser} = useAuthUser();
@@ -38,10 +40,7 @@ const OnboardingPage = () => {
   };
 
   const handleRandomAvatar = () => {
-    const idx = Math.floor(Math.random() * 100) + 1; // 1-100 included
-    const randomAvatar = `https://avatar.iran.liara.run/public/${idx}.png`;
-
-    setFormState({...formState, profilePic: randomAvatar});
+    setFormState({...formState, profilePic: getRandomAvatar()});
     toast.success("Random profile picture generated!");
   };
 
@@ -57,19 +56,11 @@ const OnboardingPage = () => {
             {/* PROFILE PIC CONTAINER */}
             <div className="flex flex-col items-center justify-center space-y-4">
               {/* IMAGE PREVIEW */}
-              <div className="size-32 rounded-full bg-base-300 overflow-hidden">
-                {formState.profilePic ? (
-                  <img
-                    src={formState.profilePic}
-                    alt="Profile Preview"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="flex items-center justify-center h-full">
-                    <CameraIcon className="size-12 text-base-content opacity-40" />
-                  </div>
-                )}
-              </div>
+              <Avatar
+                src={formState.profilePic}
+                name="Profile Preview"
+                className="size-32"
+              />
 
               {/* Generate Random Avatar BTN */}
               <div className="flex items-center gap-2">

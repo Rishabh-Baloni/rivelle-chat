@@ -16,6 +16,7 @@ import {
 
 import {capitialize} from "../lib/utils";
 
+import Avatar from "../components/Avatar";
 import FriendCard, {getLanguageFlag} from "../components/FriendCard";
 import NoFriendsFound from "../components/NoFriendsFound";
 
@@ -120,9 +121,11 @@ const HomePage = () => {
                     className="card bg-base-200 hover:shadow-lg transition-all duration-300">
                     <div className="card-body p-5 space-y-4">
                       <div className="flex items-center gap-3">
-                        <div className="avatar size-16 rounded-full">
-                          <img src={user.profilePic} alt={user.fullName} />
-                        </div>
+                        <Avatar
+                          src={user.profilePic}
+                          name={user.fullName}
+                          className="size-16"
+                        />
 
                         <div>
                           <h3 className="font-semibold text-lg">
